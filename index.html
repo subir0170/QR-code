@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>RestaurantEcho | Smart Feedback SaaS</title>
+    <!-- Google Fonts & Font Awesome for modern icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- QR Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e0e8 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* main glassmorphic container */
+        .app-container {
+            max-width: 1300px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* cards and modern UI */
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(0px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            padding: 1.8rem;
+        }
+
+        .glass-header {
+            background: white;
+            border-radius: 1.8rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1E2A3E, #2c3e50);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .logo span {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #5b6e8c;
+            display: block;
+        }
+
+        /* responsive grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+
+        /* modern inputs */
+        .input-group {
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border-radius: 1.2rem;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #2ecc71;
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2);
+        }
+
+        button {
+            background: #2c3e50;
+            border: none;
+            padding: 0.9rem 1.6rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+        }
+
+        button i {
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(105deg, #2ecc71, #27ae60);
+            box-shadow: 0 4px 10px rgba(46,204,113,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.02);
+            box-shadow: 0 8px 18px rgba(46,204,113,0.4);
+        }
+
+        .btn-secondary {
+            background: #34495e;
+        }
+
+        .btn-secondary:hover {
+            background: #2c3e50;
+            transform: translateY(-1px);
+        }
+
+        .qr-box {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1rem;
+            border: 1px solid #eef2f6;
+        }
+
+        .review-stats {
+            background: #f1f5f9;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        /* review list modern cards */
+        .review-list {
+            max-height: 450px;
+            overflow-y: auto;
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .review-card {
+            background: white;
+            border-radius: 1.3rem;
+            padding: 1.2rem;
+            border-left: 5px solid #2ecc71;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            transition: all 0.2s;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+
+        .review-name {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .stars i {
+            color: #f1c40f;
+            font-size: 0.85rem;
+            margin: 0 1px;
+        }
+
+        .review-text {
+            color: #334155;
+            margin: 0.6rem 0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .review-date {
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+
+        .badge-rating {
+            background: #e9f7ef;
+            padding: 0.2rem 0.6rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.7rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #5b6e8c;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .rating-summary {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin-bottom: 1.2rem;
+            text-align: center;
+        }
+
+        .avg-rating {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #2c3e50;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* responsive */
+        @media (max-width: 780px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            body {
+                padding: 1rem;
+            }
+            .glass-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.8rem;
+            }
+            button {
+                width: 100%;
+            }
+        }
+
+        /* animations */
+        .fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e9eef3;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b9c3d0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- header modern -->
+    <div class="glass-header">
+        <div class="logo">
+            <h1><i class="fas fa-utensils" style="color:#2ecc71;"></i> RestaurantEcho</h1>
+            <span>SaaS • Smart feedback & QR insights</span>
+        </div>
+        <div id="restaurantStatusBadge" style="font-weight:500; background:#eef2ff; padding:6px 15px; border-radius:40px;">
+            <i class="fas fa-store"></i> Not logged in
+        </div>
+    </div>
+
+    <!-- LOGIN SECTION (only visible when not logged & no qr param) -->
+    <div id="loginSection" class="card" style="max-width:500px; margin:0 auto;">
+        <div style="text-align:center; margin-bottom:1rem;">
+            <i class="fas fa-sign-in-alt fa-2x" style="color:#2ecc71;"></i>
+            <h3 style="margin-top:10px;">Restaurant Owner Access</h3>
+            <p style="color:#5b6e8c;">Login to manage your QR & reviews</p>
+        </div>
+        <div class="input-group">
+            <label><i class="fas fa-building"></i> Restaurant Name</label>
+            <input id="restaurantName" placeholder="e.g., 'Bella Italia' or 'Sushi House'" autocomplete="off">
+        </div>
+        <button class="btn-primary" onclick="handleLogin()"><i class="fas fa-key"></i> Login to Dashboard</button>
+    </div>
+
+    <!-- DASHBOARD (visible after login) -->
+    <div id="dashboardSection" class="hidden fade-in">
+        <div class="dashboard-grid">
+            <!-- LEFT: QR Generator Panel -->
+            <div class="card">
+                <h3><i class="fas fa-qrcode"></i> Dynamic QR Code</h3>
+                <p style="color:#475569; font-size:0.85rem; margin-top:6px;">Generate unique QR for customer reviews</p>
+                <button id="genQrBtn" class="btn-primary" onclick="generateRestaurantQR()"><i class="fas fa-download"></i> Generate / Refresh QR</button>
+                <div id="qrcodeContainer" class="qr-box" style="margin-top: 1.2rem;">
+                    <div id="qrcode"></div>
+                    <p id="qrHelperText" style="margin-top: 12px; font-size:0.75rem; color:#4b5563;">Click generate to create QR</p>
+                </div>
+                <div class="review-stats">
+                    <i class="fas fa-chart-line"></i> <strong>Quick tip:</strong> Print QR code and place on tables. Customers scan → leave review instantly.
+                </div>
+            </div>
+
+            <!-- RIGHT: Reviews + Analytics -->
+            <div class="card">
+                <div class="flex-between">
+                    <h3><i class="fas fa-star-half-alt"></i> Customer Reviews</h3>
+                    <button id="refreshReviewsBtn" class="btn-secondary" style="width: auto; padding: 0.4rem 1rem;" onclick="loadReviewsForDashboard()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+                <div id="statsSummary" class="rating-summary">
+                    <div class="avg-rating" id="avgRatingDisplay">—</div>
+                    <div id="totalReviewsCount">0 reviews</div>
+                </div>
+                <div id="dashboardReviewsList" class="review-list">
+                    <div class="empty-state"><i class="fas fa-comment-dots"></i> No reviews yet. Share your QR!</div>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top: 1.5rem; text-align: center;">
+            <button onclick="logout()" style="background:#e2e8f0; color:#2d3e50; width:auto; padding:0.6rem 1.5rem;"><i class="fas fa-sign-out-alt"></i> Logout & Switch Restaurant</button>
+        </div>
+    </div>
+
+    <!-- CUSTOMER REVIEW PAGE (shown when scanning QR with ?restaurant=xxx) -->
+    <div id="customerReviewPanel" class="hidden fade-in">
+        <div class="card" style="max-width: 700px; margin: 0 auto;">
+            <div style="text-align: center;">
+                <i class="fas fa-smile-wink fa-3x" style="color:#2ecc71;"></i>
+                <h2>Share Your Experience</h2>
+                <p id="reviewRestaurantName" style="color:#2c3e50; font-weight:600; background:#eef2ff; display:inline-block; padding:4px 14px; border-radius:40px;"></p>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-user"></i> Your Name (optional)</label>
+                <input id="custName" placeholder="e.g., Sarah J.">
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-star"></i> Rating</label>
+                <select id="rating">
+                    <option value="5">⭐⭐⭐⭐⭐ 5 - Excellent</option>
+                    <option value="4">⭐⭐⭐⭐ 4 - Very Good</option>
+                    <option value="3">⭐⭐⭐ 3 - Average</option>
+                    <option value="2">⭐⭐ 2 - Below Average</option>
+                    <option value="1">⭐ 1 - Poor</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-pen-alt"></i> Your feedback</label>
+                <textarea id="feedback" rows="3" placeholder="Tell us about your meal, service, ambiance..."></textarea>
+            </div>
+            <button class="btn-primary" onclick="submitCustomerReview()"><i class="fas fa-paper-plane"></i> Submit Review</button>
+            <p style="font-size:0.7rem; margin-top: 1rem; color:#5b6e8c;"><i class="fas fa-lock"></i> Your feedback helps restaurant improve</p>
+        </div>
+        <!-- also show recent reviews for that restaurant (preview) -->
+        <div class="card" style="margin-top: 1.5rem; max-width:700px; margin-left:auto; margin-right:auto;">
+            <h4><i class="fas fa-history"></i> Recent opinions from guests</h4>
+            <div id="customerPreviewReviews" class="review-list" style="max-height:300px;">
+                <div class="empty-state">Loading recent reviews...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- GLOBAL STATE ----------
+    let currentRestaurant = "";      // active restaurant (logged in or from URL)
+
+    // Helper: get all reviews from localStorage
+    function getAllReviews() {
+        let stored = localStorage.getItem("restaurant_reviews_saas");
+        if(!stored) return [];
+        try {
+            return JSON.parse(stored);
+        } catch(e) { return []; }
+    }
+
+    // save reviews array
+    function saveAllReviews(reviewsArray) {
+        localStorage.setItem("restaurant_reviews_saas", JSON.stringify(reviewsArray));
+    }
+
+    // get reviews for a specific restaurant
+    function getReviewsByRestaurant(restName) {
+        let all = getAllReviews();
+        if(!restName) return [];
+        return all.filter(rev => rev.restaurantName?.toLowerCase() === restName.toLowerCase());
+    }
+
+    // add new review
+    function addReview(restName, customerName, ratingVal, feedbackText) {
+        let all = getAllReviews();
+        const newReview = {
+            id: Date.now() + Math.random(),
+            restaurantName: restName,
+            customerName: customerName.trim() || "Anonymous Guest",
+            rating: parseInt(ratingVal),
+            feedback: feedbackText.trim() || "No written feedback",
+            timestamp: new Date().toISOString(),
+            dateHuman: new Date().toLocaleString()
+        };
+        all.push(newReview);
+        saveAllReviews(all);
+        return newReview;
+    }
+
+    // compute average rating & count
+    function computeStats(restName) {
+        let reviews = getReviewsByRestaurant(restName);
+        let count = reviews.length;
+        if(count === 0) return { avg: 0, total: 0 };
+        let sum = reviews.reduce((acc, r) => acc + r.rating, 0);
+        let avg = (sum / count).toFixed(1);
+        return { avg: parseFloat(avg), total: count };
+    }
+
+    // render reviews list (dashboard)
+    function renderReviewsList(restName, containerId) {
+        const container = document.getElementById(containerId);
+        if(!container) return;
+        let reviews = getReviewsByRestaurant(restName);
+        if(reviews.length === 0) {
+            container.innerHTML = `<div class="empty-state"><i class="fas fa-inbox"></i> No reviews yet. Generate QR and collect feedback!</div>`;
+            return;
+        }
+        // sort newest first
+        reviews.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+        container.innerHTML = reviews.map(rev => `
+            <div class="review-card">
+                <div class="review-header">
+                    <span class="review-name"><i class="fas fa-user-circle"></i> ${escapeHtml(rev.customerName)}</span>
+                    <div class="stars">${renderStars(rev.rating)}</div>
+                </div>
+                <div class="review-text">“${escapeHtml(rev.feedback)}”</div>
+                <div class="review-date"><i class="far fa-calendar-alt"></i> ${rev.dateHuman || new Date(rev.timestamp).toLocaleString()}</div>
+            </div>
+        `).join('');
+    }
+
+    // update stats summary on dashboard
+    function updateStatsUI(restName) {
+        let stats = computeStats(restName);
+        const avgElem = document.getElementById("avgRatingDisplay");
+        const totalElem = document.getElementById("totalReviewsCount");
+        if(avgElem) {
+            if(stats.total === 0) avgElem.innerText = "—";
+            else avgElem.innerText = stats.avg + " ★";
+        }
+        if(totalElem) totalElem.innerText = `${stats.total} ${stats.total === 1 ? 'review' : 'reviews'}`;
+    }
+
+    function renderStars(rating) {
+        let full = Math.floor(rating);
+        let starsHtml = "";
+        for(let i=1;i<=5;i++) {
+            if(i <= full) starsHtml += '<i class="fas fa-star"></i>';
+            else starsHtml += '<i class="far fa-star"></i>';
+        }
+        return starsHtml;
+    }
+
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // load dashboard data & refresh
+    function loadReviewsForDashboard() {
+        if(!currentRestaurant) return;
+        renderReviewsList(currentRestaurant, "dashboardReviewsList");
+        updateStatsUI(currentRestaurant);
+    }
+
+    // generate QR code for current restaurant
+    function generateRestaurantQR() {
+        if(!currentRestaurant) {
+            alert("Please login first");
+            return;
+        }
+        let baseUrl = window.location.href.split('?')[0];
+        let qrUrl = baseUrl + "?restaurant=" + encodeURIComponent(currentRestaurant);
+        const qrContainer = document.getElementById("qrcode");
+        if(!qrContainer) return;
+        qrContainer.innerHTML = "";
+        try {
+            new QRCode(qrContainer, {
+                text: qrUrl,
+                width: 180,
+                height: 180,
+                colorDark: "#1e293b",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            document.getElementById("qrHelperText").innerHTML = `<i class="fas fa-check-circle" style="color:#2ecc71;"></i> QR ready! Scan to review ${escapeHtml(currentRestaurant)}`;
+        } catch(e) {
+            qrContainer.innerHTML = `<div style="color:red;">Error generating QR</div>`;
+        }
+    }
+
+    // handle login from login form
+    function handleLogin() {
+        let nameInput = document.getElementById("restaurantName");
+        let restName = nameInput.value.trim();
+        if(restName === "") {
+            alert("Please enter a restaurant name");
+            return;
+        }
+        currentRestaurant = restName;
+        // update UI: hide login, show dashboard
+        document.getElementById("loginSection").classList.add("hidden");
+        document.getElementById("dashboardSection").classList.remove("hidden");
+        document.getElementById("customerReviewPanel").classList.add("hidden");
+        document.getElementById("restaurantStatusBadge").innerHTML = `<i class="fas fa-store"></i> ${escapeHtml(currentRestaurant)} <i class="fas fa-check-circle" style="color:#2ecc71;"></i>`;
+        // load reviews for dashboard
+        loadReviewsForDashboard();
+        // pre-fetch QR placeholder
+        generateRestaurantQR();
+    }
+
+    // logout
+    function logout() {
+        currentRestaurant = "";
+        document.getElementById("dashboardSection").classList.add("hidden");
+        document.getElementById("loginSection").classList.remove("hidden");
+        document.getElementById("customerReviewPanel").classList.add("hidden");
+        document.getElementById("restaurantStatusBadge").innerHTML = `<i class="fas fa-store"></i> Not logged in`;
+        // clear login field
+        document.getElementById("restaurantName").value = "";
+        // clear QR container
+        let qrDiv = document.getElementById("qrcode");
+        if(qrDiv) qrDiv.innerHTML = "";
+        if(document.getElementById("qrHelperText")) document.getElementById("qrHelperText").innerHTML = "Click generate to create QR";
+    }
+
+    // submit review from customer page
+    function submitCustomerReview() {
+        if(!currentRestaurant) {
+            alert("Restaurant not identified. Please scan valid QR.");
+            return;
+        }
+        let custName = document.getElementById("custName").value;
+        let ratingVal = document.getElementById("rating").value;
+        let feedbackMsg = document.getElementById("feedback").value;
+        if(!feedbackMsg.trim()) {
+            alert("Please share your feedback before submitting.");
+            return;
+        }
+        addReview(currentRestaurant, custName, ratingVal, feedbackMsg);
+        alert("✨ Thank you! Your review has been submitted.");
+        // reset form
+        document.getElementById("custName").value = "";
+        document.getElementById("feedback").value = "";
+        document.getElementById("rating").value = "5";
+        // refresh preview on customer side
+        loadCustomerPreviewReviews(currentRestaurant);
+        // also if dashboard is active (same tab but customer might be owner) we refresh stats automatically
+        if(!document.getElementById("dashboardSection").classList.contains("hidden")) {
+            loadReviewsForDashboard();
+        }
+    }
+
+    // load preview reviews for customer (right after submit or initial)
+    function loadCustomerPreviewReviews(restName) {
+        const container = document.getElementById("customerPreviewReviews");
+        if(!container) return;
+        let reviews = getReviewsByRestaurant(restName);
+        if(reviews.length === 0) {
+            container.innerHTML = `<div class="empty-state"><i class="far fa-comment"></i> Be the first to leave a review!</div>`;
+            return;
+        }
+        let latest = [...reviews].sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp)).slice(0,4);
+        container.innerHTML = latest.map(rev => `
+            <div class="review-card" style="border-left-color: #f39c12;">
+                <div class="review-header">
+                    <span class="review-name">${escapeHtml(rev.customerName)}</span>
+                    <div class="stars">${renderStars(rev.rating)}</div>
+                </div>
+                <div class="review-text">“${escapeHtml(rev.feedback.substring(0, 120))}${rev.feedback.length>120 ? '…' : ''}”</div>
+                <div class="review-date">${rev.dateHuman || "recent"}</div>
+            </div>
+        `).join('');
+    }
+
+    // initialize: check url param for restaurant review page
+    function initByUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const restaurantParam = params.get("restaurant");
+        if(restaurantParam && restaurantParam.trim() !== "") {
+            currentRestaurant = restaurantParam.trim();
+            // show customer review panel, hide login and dashboard
+            document.getElementById("loginSection").classList.add("hidden");
+            document.getElementById("dashboardSection").classList.add("hidden");
+            document.getElementById("customerReviewPanel").classList.remove("hidden");
+            document.getElementById("reviewRestaurantName").innerHTML = `<i class="fas fa-utensils"></i> ${escapeHtml(currentRestaurant)}`;
+            document.getElementById("restaurantStatusBadge").innerHTML = `<i class="fas fa-qrcode"></i> Reviewing: ${escapeHtml(currentRestaurant)}`;
+            // load preview reviews for that restaurant
+            loadCustomerPreviewReviews(currentRestaurant);
+        } else {
+            // no param: show login by default (if not logged in)
+            if(!currentRestaurant) {
+                document.getElementById("loginSection").classList.remove("hidden");
+                document.getElementById("dashboardSection").classList.add("hidden");
+                document.getElementById("customerReviewPanel").classList.add("hidden");
+            }
+        }
+    }
+
+    // final startup
+    window.onload = () => {
+        initByUrl();
+        // also attach any manual refresh
+        if(document.getElementById("refreshReviewsBtn")) {
+            // already defined in onclick
+        }
+        // if dashboard visible from previous session? we handle by currentRestaurant check
+        if(currentRestaurant && !document.getElementById("customerReviewPanel").classList.contains("hidden") === false) {
+            // if logged via param already, fine else if dashboard from login trigger handled separately.
+        }
+        // for any missing updates
+    };
+</script>
+</body>
+</html>
